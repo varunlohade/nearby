@@ -1,58 +1,39 @@
-// Everything the app remembers, kept in localStorage until there is a backend.
+// The app's view of the server: the feed (people and plans) plus small local
+// preferences. Every change goes to the server first, then the feed reloads.
 
-import { seedActivities, type Activity, type Circle, type Person } from './people';
+import { api } from './api';
+import type { Activity, Person, Visibility } from './people';
 
-interface State {
-  onboarded: boolean;
-  myArea: string;
-  circles: Record<string, Circle>;   // person id -> family | friends (from contacts)
-  activities: Activity[];
-  invited: string[];                 // contact names already invited
-}
+interface Feed { me: Person & { hasPhone: boolean }; people: Record<string, Omit<Person, 'id'>>; plans: Activity[] }
 
-const KEY = 'nearby.state.v1';
-const fresh = (): State => ({ onboarded: false, myArea: 'Indiranagar', circles: {}, activities: seedActivities(), invited: [] });
-
-let state: State = load();
-function load(): State {
-  try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return fresh(); }
-}
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); listeners.forEach(fn => fn()); }
-
+let feed: Feed | null = null;
 const listeners = new Set<() => void>();
-export const onChange = (fn: () => void) => { listeners.add(fn); return () => listeners.delete(fn); };
-export const get = () => state;
+export const onChange = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+const changed = () => listeners.forEach(fn => fn());
 
-export function finishOnboarding(people: { person: Person; circle: Circle }[]) {
-  for (const { person, circle } of people) state.circles[person.id] = circle;
-  state.onboarded = true;
-  save();
+export async function load() {
+  feed = await api<Feed>('feed');
+  changed();
+  return feed;
 }
-export function setCircle(id: string, circle: Circle) { state.circles[id] = circle; save(); }
-export function markInvited(name: string) { if (!state.invited.includes(name)) state.invited.push(name); save(); }
-export function setArea(area: string) { state.myArea = area; save(); }
+export const current = () => feed;
+export const person = (id: string): Person | undefined => feed?.people[id] && { id, ...feed.people[id] };
 
-/** Family, friends (people from your contacts) or nearby (anyone else). */
-export const circleOf = (id: string): Circle => state.circles[id] ?? 'nearby';
+// Onboarding is per device: it decides whether to show "Find your people" first.
+const ONBOARDED = 'nearby.onboarded';
+export const onboarded = () => localStorage.getItem(ONBOARDED) === '1';
+export const setOnboarded = (value: boolean) => value ? localStorage.setItem(ONBOARDED, '1') : localStorage.removeItem(ONBOARDED);
 
-/** What I may see: family posts only reach family, friends posts reach my contacts. */
-export function visible(activity: Activity) {
-  if (activity.authorId === 'me') return true;
-  const circle = circleOf(activity.authorId);
-  if (activity.visibility === 'everyone') return true;
-  if (activity.visibility === 'friends') return circle !== 'nearby';
-  return circle === 'family';
+export async function saveProfile(profile: { name?: string; area?: string; phone?: string }) {
+  await api('me', { method: 'PUT', body: profile });
+  if (feed) await load();
 }
+export const setFamily = (ids: string[]) => api<{ family: string[] }>('family', { method: 'PUT', body: { ids } });
 
-export function toggleGoing(id: string) {
-  const a = state.activities.find(x => x.id === id);
-  if (!a) return;
-  a.going = a.going.includes('me') ? a.going.filter(x => x !== 'me') : [...a.going, 'me'];
-  save();
+export async function toggleGoing(id: string) { await api(`plans/${id}/going`, { body: {} }); await load(); }
+export async function post(plan: { kind: string; title: string; area: string; startsAt: string; visibility: Visibility; photo?: string }) {
+  await api('plans', { body: plan }); await load();
 }
-export function post(activity: Omit<Activity, 'id' | 'authorId' | 'going' | 'createdAt'>) {
-  state.activities.unshift({ ...activity, id: `m${Date.now()}`, authorId: 'me', going: [], createdAt: new Date().toISOString() });
-  save();
-}
-export function remove(id: string) { state.activities = state.activities.filter(a => a.id !== id); save(); }
-export function reset() { state = fresh(); save(); }
+export async function remove(id: string) { await api(`plans/${id}`, { method: 'DELETE' }); await load(); }
+export async function deleteAccount() { await api('me', { method: 'DELETE' }); feed = null; setOnboarded(false); }
+export function clear() { feed = null; }

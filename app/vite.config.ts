@@ -9,6 +9,7 @@ import { agentsApi } from './server/agents';
 import { communitiesApi } from './server/communities';
 import { configureGuard } from './server/guard';
 import { configureIdentity } from './server/identity';
+import { socialApi, socialConfigFromEnv } from './server/social';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '..', '');
@@ -23,13 +24,14 @@ export default defineConfig(({ mode }) => {
   configureFixtures(env.ANTHROPIC_API_KEY ?? '');
   const communities = communitiesApi();
   const agents = agentsApi();
+  const social = socialApi(socialConfigFromEnv({ ...process.env, ...env }));
   return {
     envDir: '..',
     plugins: [
       {
         name: 'nexconn-api',
-        configureServer(server) { for (const m of [fixturesApi, cityApi, api, lumaApi, ask, places, communities, agents]) server.middlewares.use(m); },
-        configurePreviewServer(server) { for (const m of [fixturesApi, cityApi, api, lumaApi, ask, places, communities, agents]) server.middlewares.use(m); },
+        configureServer(server) { for (const m of [fixturesApi, cityApi, api, lumaApi, ask, places, communities, agents, social]) server.middlewares.use(m); },
+        configurePreviewServer(server) { for (const m of [fixturesApi, cityApi, api, lumaApi, ask, places, communities, agents, social]) server.middlewares.use(m); },
       },
     ],
   };

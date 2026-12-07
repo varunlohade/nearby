@@ -56,3 +56,7 @@
 .avatar[data-tone="social"] { --tone: var(--social); }
 .avatar[data-tone="wellness"] { --tone: var(--wellness); }
 .avatar[data-tone="help"] { --tone: var(--help); }
+.find-fields { display: grid; gap: 12px; }
+.find .field { display: grid; min-width: 0; }
+.find .field > span { font-size: 13px; color: var(--faint); margin-bottom: 6px; }
+.find .field input { height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font: inherit; font-size: 16px; width: 100%; }

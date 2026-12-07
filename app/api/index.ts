@@ -11,6 +11,7 @@ import { agentsApi } from '../server/agents.js';
 import { communitiesApi } from '../server/communities.js';
 import { configureGuard } from '../server/guard.js';
 import { configureIdentity } from '../server/identity.js';
+import { socialApi, socialConfigFromEnv } from '../server/social.js';
 
 type Handler = (req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void) => unknown;
 
@@ -25,6 +26,7 @@ const handlers: Handler[] = [
   placesApi(env.TURN_URLS, env.TURN_SHARED_SECRET),
   communitiesApi(),
   agentsApi(),
+  socialApi(socialConfigFromEnv(env)),
 ];
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {

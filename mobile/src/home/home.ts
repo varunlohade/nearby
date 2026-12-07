@@ -66,7 +66,11 @@ export function mountHome(app: HTMLElement, signedInNext: () => void) {
   // Without sign-in keys (browser previews, reviewers) the rest of the app can still be tried.
   const demo = home.querySelector<HTMLButtonElement>('[data-demo]')!;
   demo.hidden = !missingSetup('apple') && !missingSetup('google');
-  demo.onclick = () => { demoSignIn(); signedInNext(); };
+  demo.onclick = async () => {
+    demo.disabled = true;
+    try { await demoSignIn(); signedInNext(); }
+    catch (error) { status.textContent = `Couldn't start the demo: ${(error as Error).message}`; status.dataset.tone = 'warn'; demo.disabled = false; }
+  };
 
   return stopMontage;
 }

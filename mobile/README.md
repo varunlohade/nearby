@@ -10,27 +10,39 @@ same TypeScript web stack as `../app`, wrapped for iOS with Capacitor.
 
 ## What works
 
-1. **Homepage** (`src/home`): stitched video montage, Sign in with Apple, Sign in with Google.
-2. **Find your people** (`src/find`, `src/lib/contacts.ts`): reads the address book once
-   (with permission), turns each number and email into a salted SHA-256 code on the phone
-   and matches codes only. Mum, Dad, sis and similar are pre-marked as Family; the user
-   can change that. Everyone else can be invited through the share sheet.
-3. **Feed** (`src/feed`): plans from Family, Friends (your contacts) and Nearby (anyone who
-   posted to everyone), with photos, time, area and who is going. "I'm in" joins.
-4. **Share a plan**: party, concert, trek, book club, dinner and more; when; area; and who
-   sees it (family only, friends and family, everyone nearby). Only the area is shared.
+1. **Main page / onboarding** (`src/home`): stitched video montage, Sign in with Apple,
+   Sign in with Google. The provider's ID token goes to the server once, which checks it
+   against Apple's or Google's published keys and returns a nearby session.
+2. **Find your people** (`src/find`, `src/lib/contacts.ts`): your own number and area, then
+   the address book (with permission). Numbers and emails become salted SHA-256 codes on
+   the phone; only codes go to the server, never names. Friends are **mutual**: someone
+   appears only if they have you saved too. Mum, Dad, sis and similar are pre-marked as
+   Family. Everyone else can be invited through the share sheet.
+3. **Feed** (`src/feed`): plans from Family, Friends and Nearby (same area), with who is
+   going and "I'm in".
+4. **Share a plan**: kind, when, area, and who sees it: family only (the people *you*
+   marked as family), friends and family, or everyone nearby. Only the area is shared.
+5. **Account**: change area, find more people, sign out, delete account (removes plans,
+   friendships, joins and contact codes).
 
-**No backend yet.** People, plans and matches are demo data stored on the device
-(`src/lib/people.ts`, `src/lib/store.ts`). `matchCodes` in `contacts.ts` is the one
-function that becomes a server call. Browsers can't read an address book, so on the web
-the find step uses sample contacts and says so. Where sign-in keys are not set,
-"Look around without signing in" opens the app with a local demo session.
+## Server
+
+The social API lives in the nearby web app's server: `../app/server/social.ts`, deployed
+with it on Vercel (`/api/social/*`) and stored in its Redis. Tests:
+`cd ../app && npm run test:social` (token checks, mutual matching, who sees which plan,
+account deletion, CORS for the iPhone web view).
+
+Known limits before a public launch:
+- **Phone numbers are not verified** (no SMS yet). Mutual matching limits what a false claim
+  can do, and emails from Apple/Google are verified, but add SMS verification before launch.
+- Matching and the feed read whole Redis hashes: fine for thousands of users, not millions.
 
 ## Run
 
 ```sh
 npm install
-npm run dev          # http://localhost:5173 in a browser
+(cd ../app && npm install && npm run dev)   # the server, on :5173, with demo people and plans
+npm run dev          # http://localhost:5174, /api proxied to :5173
 npm run build        # type-check + bundle into dist/
 npm run shots        # phone + desktop screenshots into shots/ (needs Playwright)
 ```
@@ -60,11 +72,12 @@ Before the first App Store upload:
 5. **Montage license.** See `public/media/CREDITS.md`.
 6. **Terms and Privacy Policy** pages for the links on the homepage, and a
    privacy policy URL for App Store Connect.
-7. **Backend** for accounts, matching and plans (see above), and remove the demo session.
+7. **SMS verification** of phone numbers (see Server).
 
-Until the keys are set, the buttons explain what is missing instead of failing.
-The sign-in only keeps a session on the device; a backend must verify the ID
-token before the app trusts the user.
+Until the keys are set, the buttons explain what is missing instead of failing, and on
+a development server "Look around without signing in" uses a demo account. Production
+also needs `SOCIAL_SECRET`, `GOOGLE_CLIENT_IDS` and `APPLE_AUDIENCES` on Vercel, and
+`VITE_API_URL` set to the deployed site for the iPhone build (see `../.env.example`).
 
 ## Homepage montage
 

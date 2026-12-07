@@ -78,3 +78,5 @@
   .sheet { margin: auto; }
   .sheet-card { border-radius: 24px; border-bottom: 1px solid var(--line); }
 }
+.menu button.danger { color: var(--help); }
+.feed-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 142, 162, .12); color: var(--help); font-size: 14px; }

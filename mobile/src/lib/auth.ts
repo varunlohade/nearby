@@ -8,11 +8,12 @@
 //   VITE_APPLE_SERVICE_ID      Apple Developer → Identifiers → Services ID (web only)
 //   VITE_APPLE_REDIRECT_URL    The Services ID return URL (web only)
 //
-// The ID token is what a backend must verify before it trusts the user.
-// There is no backend yet, so the session only lives on the device.
+// The provider's ID token goes to the server once (POST /api/social/session),
+// which verifies it against Apple's or Google's keys and returns our own session.
 
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
+import { api, setToken, token } from './api';
 
 export type Provider = 'apple' | 'google';
 type SessionProvider = Provider | 'demo';
@@ -21,8 +22,6 @@ export interface Session {
   provider: SessionProvider;
   id: string;
   name: string | null;
-  email: string | null;
-  idToken: string | null;
 }
 
 const env = import.meta.env;
@@ -67,32 +66,41 @@ export async function signIn(provider: Provider): Promise<Session> {
   if (provider === 'google') {
     const { result } = await SocialLogin.login({ provider: 'google', options: { scopes: ['email', 'profile'] } });
     if (result.responseType !== 'online') throw new Error('Google returned no profile.');
-    session = { provider, id: result.profile.id ?? result.profile.email ?? 'google-user', name: result.profile.name,
-      email: result.profile.email, idToken: result.idToken };
+    session = await exchange(provider, result.idToken, result.profile.name);
   } else {
     const { result } = await SocialLogin.login({ provider: 'apple', options: { scopes: ['email', 'name'] } });
     // Apple sends the name only on the very first sign-in, so keep it.
     const name = [result.profile.givenName, result.profile.familyName].filter(Boolean).join(' ') || null;
-    session = { provider, id: result.profile.user, name, email: result.profile.email, idToken: result.idToken };
+    session = await exchange(provider, result.idToken, name);
   }
+  return session;
+}
+
+async function exchange(provider: SessionProvider, idToken: string | null, name: string | null, demoId?: string): Promise<Session> {
+  if (provider !== 'demo' && !idToken) throw new Error('The sign-in sheet returned no ID token.');
+  const result = await api<{ token: string; user: { id: string; name: string } }>('session', { body: { provider, idToken, name, demoId } });
+  setToken(result.token);
+  const session: Session = { provider, id: result.user.id, name: result.user.name };
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   return session;
 }
 
-/** A local-only session for trying the app where sign-in is not configured yet. */
-export function demoSignIn(): Session {
-  const session: Session = { provider: 'demo', id: 'demo', name: null, email: null, idToken: null };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  return session;
+/** Development servers accept a demo account, so the app can be tried before the sign-in keys exist. */
+export function demoSignIn() {
+  const id = localStorage.getItem('nearby.demoId') ?? crypto.randomUUID().slice(0, 8);
+  localStorage.setItem('nearby.demoId', id);
+  return exchange('demo', null, 'You (demo)', id);
 }
 
 export function currentSession(): Session | null {
+  if (!token()) return null;
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null'); } catch { return null; }
 }
 
 export async function signOut() {
   const session = currentSession();
   localStorage.removeItem(SESSION_KEY);
+  setToken(null);
   if (session && session.provider !== 'demo') {
     const provider = session.provider;
     await init().then(() => SocialLogin.logout({ provider })).catch(() => {});

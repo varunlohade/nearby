@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:city": "esbuild tests/city.test.ts --bundle --platform=node --format=cjs --outfile=.data/tests/city.test.cjs && node --test --test-force-exit .data/tests/city.test.cjs"
+    "test:city": "esbuild tests/city.test.ts --bundle --platform=node --format=cjs --outfile=.data/tests/city.test.cjs && node --test --test-force-exit .data/tests/city.test.cjs",
+    "test:social": "esbuild tests/social.test.ts --bundle --platform=node --format=cjs --packages=external --outfile=.data/tests/social.test.cjs && node --test --test-force-exit .data/tests/social.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

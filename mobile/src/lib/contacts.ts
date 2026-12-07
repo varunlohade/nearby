@@ -1,12 +1,13 @@
 // Find friends from the address book without uploading it.
-// Each phone number and email is normalised and turned into a SHA-256 code on
-// the phone; only codes are compared. Today the comparison runs on the device
-// against the demo directory. With a backend, `matchCodes` becomes one POST of
-// the codes and nothing else about the contact leaves the phone.
+// Each phone number and email is normalised and turned into a salted SHA-256
+// code on the phone. Only the codes go to the server (POST /api/social/contacts);
+// names and the rest of each contact never leave the phone. Friends are mutual:
+// someone shows up only when they also have you in their contacts.
 
 import { Capacitor } from '@capacitor/core';
 import { CapacitorContacts } from '@capgo/capacitor-contacts';
-import { DIRECTORY, type Person } from './people';
+import { api } from './api';
+import type { Person } from './people';
 
 export interface Contact { name: string; phones: string[]; emails: string[] }
 export interface ContactsResult { contacts: Contact[]; source: 'device' | 'picker' | 'sample' }
@@ -51,36 +52,27 @@ export async function readContacts(): Promise<ContactsResult> {
 
 export interface Match { person: Person; contact: Contact }
 
-/** Compares codes only. Replace the body with a server call once there is one. */
-async function matchCodes(codes: Set<string>): Promise<Map<string, Person>> {
-  const found = new Map<string, Person>();
-  for (const p of DIRECTORY) if (p.phone) {
-    const c = await code(normalisePhone(p.phone));
-    if (codes.has(c)) found.set(c, p);
-  }
-  return found;
-}
-
 export async function findPeople(contacts: Contact[]) {
   const byCode = new Map<string, Contact>();
   for (const contact of contacts) {
     for (const phone of contact.phones) { const n = normalisePhone(phone); if (n.length >= 8) byCode.set(await code(n), contact); }
     for (const email of contact.emails) byCode.set(await code(normaliseEmail(email)), contact);
   }
-  const found = await matchCodes(new Set(byCode.keys()));
-  const matches: Match[] = [];
+  const result = await api<{ matches: string[]; waiting: number; codeFor: Record<string, string>; people: Record<string, Omit<Person, 'id'>> }>(
+    'contacts', { body: { codes: [...byCode.keys()] } });
   const matched = new Set<Contact>();
-  for (const [c, person] of found) {
-    const contact = byCode.get(c)!;
-    if (matched.has(contact)) continue;
+  const matches: Match[] = result.matches.map(id => {
+    const contact = byCode.get(result.codeFor[id])!;
     matched.add(contact);
-    matches.push({ person, contact });
-  }
+    return { person: { id, ...result.people[id] }, contact };
+  });
   const invite = contacts.filter(c => !matched.has(c) && c.phones.length);
-  return { matches, invite };
+  return { matches, invite, waiting: result.waiting };
 }
 
-// Shown in browsers that cannot read contacts, so the flow can be tried.
+// Shown in browsers that cannot read contacts, so the flow can be tried. The
+// first eight are the demo people a development server seeds (server/social-demo.ts).
+export const SAMPLE_OWN_NUMBER = '+91 99999 00000';
 const SAMPLE_CONTACTS: Contact[] = [
   { name: 'Riya Sharma', phones: ['+91 99999 01001'], emails: [] },
   { name: 'Kabir', phones: ['099999 01002'], emails: [] },

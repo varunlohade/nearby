@@ -5,4 +5,5 @@ interface ImportMetaEnv {
   readonly VITE_APPLE_SERVICE_ID?: string;
   readonly VITE_APPLE_REDIRECT_URL?: string;
   readonly VITE_INVITE_URL?: string;
+  readonly VITE_API_URL?: string;
 }

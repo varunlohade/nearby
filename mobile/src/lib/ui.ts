@@ -1,5 +1,5 @@
-import { person, type Person } from './people';
-import { currentSession } from './auth';
+import type { Person } from './people';
+import { current, person } from './store';
 
 export const esc = (text: string) => text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -11,10 +11,9 @@ export function avatar(p: Pick<Person, 'name' | 'tone'>, size = 36) {
 }
 
 export function me(): Person {
-  const s = currentSession();
-  return { id: 'me', name: s?.name || s?.email?.split('@')[0] || 'You', area: '', tone: 'talk' };
+  return current()?.me ?? { id: 'me', name: 'You', area: '', tone: 'talk' };
 }
-export const who = (id: string) => (id === 'me' ? me() : person(id));
+export const who = (id: string) => person(id);
 
 /** "Now", "Tonight 8 pm", "Tomorrow 6:30 pm", "Sat 3:30 am", "12 Dec 5 pm". */
 export function when(iso: string, now = new Date()) {
