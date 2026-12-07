@@ -1,0 +1,58 @@
+.screen { min-height: 100vh; min-height: 100svh; max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) var(--edge) calc(env(safe-area-inset-bottom) + 24px); }
+.screen-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.text-button { background: none; border: 0; color: var(--dim); font-weight: 500; padding: 10px 0 10px 12px; cursor: pointer; }
+
+.find h1 { margin: 0; font: 800 italic clamp(44px, 12vw, 64px)/.92 var(--display); text-transform: uppercase; }
+.find h1 em { color: var(--accent); font-style: inherit; }
+.find h2 { margin: 28px 0 8px; font-size: 15px; font-weight: 600; color: var(--dim); display: flex; gap: 8px; align-items: center; }
+.find-intro { display: grid; gap: 16px; padding-top: 6vh; }
+.find-intro > p { margin: 0; color: var(--dim); font-size: 17px; }
+.find-art { display: flex; height: 92px; align-items: center; margin-bottom: 6px; }
+.find-art span { width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--bg); margin-right: -22px; background: center / cover no-repeat; }
+.find-art span:nth-child(1) { background-image: url(/media/activity/meetup.jpg); }
+.find-art span:nth-child(2) { background-image: url(/media/activity/dinner.jpg); width: 92px; height: 92px; z-index: 1; }
+.find-art span:nth-child(3) { background-image: url(/media/activity/trek.jpg); }
+.find-promises { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 12px; }
+.find-promises li { position: relative; padding-left: 26px; color: var(--dim); font-size: 15px; }
+.find-promises li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 7px; border: solid var(--accent); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.find-promises b { color: var(--text); font-weight: 600; }
+.find-status { margin: 0; min-height: 20px; color: var(--culture); font-size: 14px; }
+.find-status:empty { display: none; }
+
+.find-results { padding-top: 24px; }
+.find-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 176, 92, .1); color: var(--culture); font-size: 14px; }
+.find-sub { color: var(--dim); margin: 12px 0 4px; }
+.count { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: rgba(255,255,255,.08); }
+.people-list { list-style: none; margin: 0; padding: 0; }
+.people-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.people-name { flex: 1; min-width: 0; display: grid; }
+.people-name b { font-weight: 600; }
+.people-name small { color: var(--faint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.circle-toggle, .invite-button {
+  height: 34px; padding: 0 14px; border-radius: 99px; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: transparent; border: 1px solid var(--line); color: var(--dim);
+}
+.circle-toggle[aria-pressed="true"] { background: var(--help); border-color: var(--help); color: #2a0b12; }
+.circle-toggle[aria-pressed="true"]::before { content: "✓ "; }
+.invite-button { color: var(--text); }
+.invite-button:disabled { color: var(--faint); cursor: default; }
+.find-done { position: sticky; bottom: 0; padding: 18px 0 calc(env(safe-area-inset-bottom) + 4px); background: linear-gradient(0deg, var(--bg) 70%, transparent); }
+
+.primary-button {
+  width: 100%; height: 54px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 650;
+}
+.primary-button:disabled { opacity: .6; cursor: progress; }
+
+.avatar {
+  --size: 36px; width: var(--size); height: var(--size); flex: none; border-radius: 50%;
+  display: inline-grid; place-items: center; font-size: calc(var(--size) * .38); font-weight: 650; letter-spacing: -.02em;
+  background: color-mix(in srgb, var(--tone, #8b8f98) 22%, #0d1014); color: var(--tone, var(--text));
+  border: 1.5px solid color-mix(in srgb, var(--tone, #8b8f98) 55%, transparent);
+}
+.avatar[data-tone="talk"] { --tone: var(--talk); }
+.avatar[data-tone="sport"] { --tone: var(--sport); }
+.avatar[data-tone="culture"] { --tone: var(--culture); }
+.avatar[data-tone="social"] { --tone: var(--social); }
+.avatar[data-tone="wellness"] { --tone: var(--wellness); }
+.avatar[data-tone="help"] { --tone: var(--help); }

@@ -78,7 +78,7 @@
 .home-status[data-tone="warn"] { color: var(--culture); }
 .home-status b { color: var(--text); }
 .link-button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--text); }
-.is-signed-in .auth-button { display: none; }
+.home-demo { justify-self: center; padding: 6px; color: var(--dim); font-size: 14px; }
 
 .home-legal { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .home-legal a { color: var(--dim); }

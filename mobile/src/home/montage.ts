@@ -76,11 +76,19 @@ export function mountMontage(root: HTMLElement) {
     else video.play().catch(() => {});
   };
   // Save battery and data when the app is in the background.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) video.pause(); else if (!calm.matches) video.play().catch(() => {});
-  });
+  const visibility = () => { if (document.hidden) video.pause(); else if (!calm.matches) video.play().catch(() => {}); };
+  document.addEventListener('visibilitychange', visibility);
   wide.addEventListener('change', pick);
   calm.addEventListener('change', motion);
   pick();
   motion();
+
+  return () => {
+    document.removeEventListener('visibilitychange', visibility);
+    wide.removeEventListener('change', pick);
+    calm.removeEventListener('change', motion);
+    video.pause();
+    video.removeAttribute('src');
+    video.load(); // releases the decoder
+  };
 }

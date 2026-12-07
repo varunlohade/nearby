@@ -15,9 +15,10 @@ import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 export type Provider = 'apple' | 'google';
+type SessionProvider = Provider | 'demo';
 
 export interface Session {
-  provider: Provider;
+  provider: SessionProvider;
   id: string;
   name: string | null;
   email: string | null;
@@ -78,6 +79,13 @@ export async function signIn(provider: Provider): Promise<Session> {
   return session;
 }
 
+/** A local-only session for trying the app where sign-in is not configured yet. */
+export function demoSignIn(): Session {
+  const session: Session = { provider: 'demo', id: 'demo', name: null, email: null, idToken: null };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
 export function currentSession(): Session | null {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null'); } catch { return null; }
 }
@@ -85,5 +93,8 @@ export function currentSession(): Session | null {
 export async function signOut() {
   const session = currentSession();
   localStorage.removeItem(SESSION_KEY);
-  if (session) await init().then(() => SocialLogin.logout({ provider: session.provider })).catch(() => {});
+  if (session && session.provider !== 'demo') {
+    const provider = session.provider;
+    await init().then(() => SocialLogin.logout({ provider })).catch(() => {});
+  }
 }
