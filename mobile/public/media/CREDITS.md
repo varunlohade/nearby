@@ -23,3 +23,9 @@ does not cover in-app use.
 Clip pages: `https://mixkit.co/free-stock-video/<slug>-<id>/`. The names in the
 captions (Riya, Kabir, Arjun) are made up for the demo; they are not the people
 in the clips.
+
+## Activity card photos
+
+`activity/*.jpg` are single frames from the same clips (same license):
+party 46874, concert 14088, trek 46067, bookclub 23381, books 45770,
+dinner 45977, campfire 42754, meetup 4709, toast 42778, run 23582.
