@@ -1,0 +1,26 @@
+{
+  "name": "nearby-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "shots": "node scripts/shots.mjs",
+    "cap": "npx -y node@24 node_modules/@capacitor/cli/bin/capacitor",
+    "ios": "npm run build && npm run cap -- sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capgo/capacitor-social-login": "^9.0.2",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0"
+  }
+}

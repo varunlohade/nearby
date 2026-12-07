@@ -1,0 +1,101 @@
+.home {
+  position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-rows: auto 1fr;
+}
+
+/* Full-bleed stitched video. */
+.montage { position: absolute; inset: 0; z-index: -1; background: #0b0d10; }
+.montage-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.montage-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(3,5,8,.55) 0%, rgba(3,5,8,0) 18%),
+    linear-gradient(0deg, rgba(3,5,8,.96) 0%, rgba(3,5,8,.86) 30%, rgba(3,5,8,.35) 56%, rgba(3,5,8,0) 72%);
+}
+
+.home-top {
+  padding: calc(env(safe-area-inset-top) + 10px) var(--edge) 0;
+  display: grid; gap: 14px; align-content: start;
+}
+.montage-bars { display: flex; gap: 4px; cursor: pointer; }
+.montage-bars i { flex: 1; height: 14px; position: relative; display: flex; align-items: center; }
+.montage-bars i::before { content: ""; position: absolute; inset: 50% 0 auto; height: 2.5px; margin-top: -1.25px; border-radius: 2px; background: rgba(241,243,238,.28); }
+.montage-bars b { position: relative; width: 100%; height: 2.5px; border-radius: 2px; background: var(--text); transform-origin: left; transform: scaleX(0); }
+
+.home-body {
+  align-self: end; width: 100%; max-width: 520px;
+  padding: 0 var(--edge) calc(env(safe-area-inset-bottom) + 22px);
+  display: grid; gap: 14px;
+}
+
+/* Caption for the clip on screen: who and what. */
+.montage-caption {
+  margin: 0; min-height: 30px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 15px; font-weight: 500; color: var(--text); text-shadow: 0 1px 12px rgba(0,0,0,.6);
+  --tone: var(--accent);
+}
+.montage-caption[data-tone="talk"] { --tone: var(--talk); }
+.montage-caption[data-tone="sport"] { --tone: var(--sport); }
+.montage-caption[data-tone="culture"] { --tone: var(--culture); }
+.montage-caption[data-tone="social"] { --tone: var(--social); }
+.montage-caption[data-tone="wellness"] { --tone: var(--wellness); }
+.montage-caption[data-tone="help"] { --tone: var(--help); }
+.montage-tag {
+  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px 0 8px; border-radius: 999px;
+  background: rgba(3,5,8,.5); border: 1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; text-shadow: none;
+}
+.montage-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 10px var(--tone); }
+.montage-caption.in .montage-tag, .montage-caption.in .montage-line { animation: rise .45s var(--out) both; }
+.montage-caption.in .montage-line { animation-delay: .06s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+.home h1 {
+  margin: 0; font: 800 italic clamp(46px, 13.5vw, 76px)/.9 var(--display);
+  letter-spacing: -.01em; text-transform: uppercase; text-wrap: balance;
+}
+.home h1 em { color: var(--accent); font-style: inherit; }
+.home-lede { margin: 0; color: var(--dim); font-size: 16px; text-wrap: pretty; }
+
+.home-auth { display: grid; gap: 10px; margin-top: 6px; }
+/* Apple: white style on dark backgrounds (Apple HIG). Google: dark theme button (Google branding guidelines). */
+.auth-button {
+  height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; cursor: pointer;
+  transition: transform .15s var(--out), opacity .2s;
+}
+.auth-button svg { width: 20px; height: 20px; flex: none; }
+.auth-button:active { transform: scale(.98); }
+.auth-button:disabled { opacity: .55; cursor: progress; }
+.auth-button[aria-busy="true"] span::after { content: "…"; }
+.auth-apple { background: #fff; color: #000; border: 0; }
+.auth-apple svg { width: 21px; height: 21px; margin-top: -2px; }
+.auth-google { background: #131314; color: #e3e3e3; border: 1px solid #8e918f; }
+
+.home-status { margin: 0; min-height: 0; font-size: 14px; color: var(--dim); }
+.home-status:empty { display: none; }
+.home-status[data-tone="warn"] { color: var(--culture); }
+.home-status b { color: var(--text); }
+.link-button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--text); }
+.is-signed-in .auth-button { display: none; }
+
+.home-legal { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+.home-legal a { color: var(--dim); }
+
+/* Wide screens: landscape montage, copy on the left. */
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) {
+  .home-body { padding-left: max(56px, 6vw); padding-bottom: 56px; max-width: 600px; }
+  .home-top { padding: 22px max(56px, 6vw) 0; }
+  .montage-shade {
+    background:
+      linear-gradient(180deg, rgba(3,5,8,.5) 0%, rgba(3,5,8,0) 16%),
+      linear-gradient(90deg, rgba(3,5,8,.92) 0%, rgba(3,5,8,.7) 34%, rgba(3,5,8,0) 62%),
+      linear-gradient(0deg, rgba(3,5,8,.7) 0%, rgba(3,5,8,0) 40%);
+  }
+  .home h1 { font-size: clamp(64px, 6.4vw, 96px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .montage-caption.in .montage-tag, .montage-caption.in .montage-line { animation: none; }
+}

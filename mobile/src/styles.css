@@ -1,0 +1,40 @@
+/* Same tokens as the nearby web app (app/src/styles.css) so the two feel like one product. */
+@import '@fontsource-variable/geist';
+@import '@fontsource/barlow-condensed/800-italic.css';
+
+:root {
+  --bg: #030508;
+  --text: #f1f3ee;
+  --dim: rgba(241, 243, 238, .72);
+  --faint: rgba(241, 243, 238, .5);
+  --line: rgba(255, 255, 255, .14);
+  --accent: #d4ff45;
+  --accent-ink: #0e1206;
+  --talk: #d4ff45;
+  --sport: #5ec8ff;
+  --culture: #ffb05c;
+  --social: #b89cff;
+  --wellness: #5ee3a6;
+  --help: #ff8ea2;
+  --out: cubic-bezier(.2, .8, .2, 1);
+  --edge: max(20px, env(safe-area-inset-left));
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body {
+  font: 400 16px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; font-size: 19px; letter-spacing: -.02em; }
+.brand-mark { width: 22px; height: 22px; border-radius: 50%; position: relative; border: 1.5px solid var(--text); }
+.brand-mark::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); }
+.brand-mark::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); }

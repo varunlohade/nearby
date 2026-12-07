@@ -1,0 +1,5 @@
+node_modules
+dist
+shots/*
+!shots/home-phone.jpg
+!shots/home-desktop.jpg
